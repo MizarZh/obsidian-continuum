@@ -2,7 +2,7 @@ import {TFile} from "obsidian";
 import {ContinuumMemo, ParsedDateTime} from "../types";
 
 const DAILY_FILE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
-const DATETIME_FILE_RE = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2})[-:](\d{2})(?:[-:](\d{2}))?$/;
+const DATETIME_FILE_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[ _]|T)(\d{2})[-:](\d{2})(?:[-:](\d{2}))?(?:(Z)|([+-])(\d{2})(?::|-)?(\d{2}))?$/i;
 const TIME_HEADING_RE = /^##\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/;
 
 export function parseDailyFile(file: TFile, content: string): ContinuumMemo[] {
@@ -119,18 +119,27 @@ export function parseDatetimeFilename(basename: string): ParsedDateTime | null {
 	const hour = match[4] ?? "";
 	const minute = match[5] ?? "";
 	const second = match[6] ?? "00";
+	const isUtc = Boolean(match[7]);
+	const offsetSign = match[8] ?? "";
+	const offsetHour = match[9] ?? "";
+	const offsetMinute = match[10] ?? "";
 	if (!isValidDateParts(year, month, day) || !isValidTimeParts(hour, minute, second)) {
 		return null;
 	}
 
 	const date = `${year}-${month}-${day}`;
 	const time = normalizeTime(hour, minute, second);
-	const timestamp = getLocalTimestamp(date, time);
+	const offset = offsetSign ? normalizeOffset(offsetSign, offsetHour, offsetMinute) : "";
+	const timestamp = isUtc
+		? getUtcTimestamp(year, month, day, hour, minute, second)
+		: offset
+			? getOffsetTimestamp(year, month, day, hour, minute, second, offsetSign, offsetHour, offsetMinute)
+			: getLocalTimestamp(date, time);
 	if (Number.isNaN(timestamp)) {
 		return null;
 	}
 
-	return {date, time, timestamp};
+	return {date, time: isUtc ? `${time}Z` : `${time}${offset}`, timestamp};
 }
 
 export function formatDate(date: Date): string {
@@ -147,6 +156,10 @@ export function formatTime(date: Date, separator = ":"): string {
 		date.getMinutes().toString().padStart(2, "0"),
 		date.getSeconds().toString().padStart(2, "0"),
 	].join(separator);
+}
+
+export function formatDatetimeFilename(date: Date): string {
+	return `${formatDate(date)}T${formatTime(date, "-")}${formatTimezoneOffset(date)}`;
 }
 
 function toParsedDateTime(date: string, time: string): ParsedDateTime | null {
@@ -168,6 +181,53 @@ function normalizeTime(hour: string, minute: string, second: string): string {
 
 function getLocalTimestamp(date: string, time: string): number {
 	return new Date(`${date}T${time}`).getTime();
+}
+
+function getUtcTimestamp(year: string, month: string, day: string, hour: string, minute: string, second: string): number {
+	return Date.UTC(
+		Number(year),
+		Number(month) - 1,
+		Number(day),
+		Number(hour),
+		Number(minute),
+		Number(second),
+	);
+}
+
+function getOffsetTimestamp(
+	year: string,
+	month: string,
+	day: string,
+	hour: string,
+	minute: string,
+	second: string,
+	offsetSign: string,
+	offsetHour: string,
+	offsetMinute: string,
+): number {
+	const offsetMinutes = Number(offsetHour) * 60 + Number(offsetMinute);
+	const signedOffsetMinutes = offsetSign === "+" ? offsetMinutes : -offsetMinutes;
+	return Date.UTC(
+		Number(year),
+		Number(month) - 1,
+		Number(day),
+		Number(hour),
+		Number(minute),
+		Number(second),
+	) - signedOffsetMinutes * 60 * 1000;
+}
+
+function normalizeOffset(sign: string, hour: string, minute: string): string {
+	return `${sign}${hour.padStart(2, "0")}:${minute.padStart(2, "0")}`;
+}
+
+function formatTimezoneOffset(date: Date): string {
+	const offsetMinutes = -date.getTimezoneOffset();
+	const sign = offsetMinutes >= 0 ? "+" : "-";
+	const absoluteMinutes = Math.abs(offsetMinutes);
+	const hour = Math.floor(absoluteMinutes / 60).toString().padStart(2, "0");
+	const minute = (absoluteMinutes % 60).toString().padStart(2, "0");
+	return `${sign}${hour}-${minute}`;
 }
 
 function isValidDateParts(year: string, month: string, day: string): boolean {

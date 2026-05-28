@@ -7,7 +7,7 @@ export const DEFAULT_SETTINGS: ContinuumSettings = {
 	storageMode: "mixed",
 	writeMode: "daily-heading",
 	dailyFilenameFormat: "YYYY-MM-DD",
-	datetimeFilenameFormat: "YYYY-MM-DD HH-mm-ss",
+	datetimeFilenameFormat: "YYYY-MM-DDTHH-mm-ss+ZZ-ZZ",
 	headingTimePattern: "## HH:mm:ss",
 	sortOrder: "newest-first",
 	limit: 200,
@@ -101,7 +101,7 @@ export class ContinuumSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName("Date-time filename format")
-			.setDesc("Currently fixed to yyyy-mm-dd hh-mm-ss.")
+			.setDesc("Currently fixed to yyyy-mm-ddThh-mm-ss+zz-zz.")
 			.addText((text) => text
 				.setDisabled(true)
 				.setValue(this.plugin.settings.datetimeFilenameFormat));

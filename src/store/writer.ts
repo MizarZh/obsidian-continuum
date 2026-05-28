@@ -1,6 +1,6 @@
 import {normalizePath, TAbstractFile, TFile, Vault} from "obsidian";
 import {ContinuumSettings} from "../types";
-import {formatDate, formatTime} from "./parsers";
+import {formatDate, formatDatetimeFilename, formatTime} from "./parsers";
 
 export class MemoWriter {
 	constructor(
@@ -43,7 +43,7 @@ export class MemoWriter {
 	private async createDatetimeFile(content: string, date: Date): Promise<TFile> {
 		await this.ensureFolder();
 
-		const baseName = `${formatDate(date)} ${formatTime(date, "-")}`;
+		const baseName = formatDatetimeFilename(date);
 		const path = await this.nextAvailablePath(baseName);
 		return this.vault.create(path, `${content}\n`);
 	}
