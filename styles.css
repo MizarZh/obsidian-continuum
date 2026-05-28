@@ -319,13 +319,15 @@
 	user-select: none;
 }
 
-.continuum-open-source {
+.continuum-open-source,
+.continuum-edit-memo {
 	width: 26px;
 	height: 26px;
 	color: var(--continuum-muted);
 }
 
-.continuum-open-source:hover {
+.continuum-open-source:hover,
+.continuum-edit-memo:hover {
 	color: var(--text-normal);
 }
 
@@ -339,6 +341,38 @@
 
 .continuum-memo-body * {
 	user-select: text;
+}
+
+.continuum-memo-body.is-editing {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.continuum-inline-editor {
+	width: 100%;
+	min-height: 150px;
+	resize: vertical;
+	padding: 10px 12px;
+	border: 1px solid var(--continuum-border);
+	border-radius: 8px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-size: var(--font-text-size);
+	line-height: var(--line-height-normal);
+}
+
+.continuum-inline-editor:focus {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 2px
+		color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+}
+
+.continuum-inline-editor-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	user-select: none;
 }
 
 .continuum-memo-body > :first-child {

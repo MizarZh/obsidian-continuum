@@ -15,7 +15,7 @@ export function parseDailyFile(file: TFile, content: string): ContinuumMemo[] {
 	const memos: ContinuumMemo[] = [];
 	let currentHeading: string | null = null;
 	let currentTime = "";
-	let currentStartLine = 0;
+	let currentHeadingLine = 0;
 	let currentLines: string[] = [];
 
 	const flush = (): void => {
@@ -36,13 +36,14 @@ export function parseDailyFile(file: TFile, content: string): ContinuumMemo[] {
 		}
 
 		memos.push({
-			id: `${file.path}#${currentStartLine}`,
+			id: `${file.path}#${currentHeadingLine + 1}`,
 			filePath: file.path,
 			date: parsed.date,
 			time: parsed.time,
 			timestamp: parsed.timestamp,
 			content: body,
 			heading: currentHeading,
+			headingLine: currentHeadingLine,
 			sourceFormat: "daily-heading",
 		});
 		currentLines = [];
@@ -58,7 +59,7 @@ export function parseDailyFile(file: TFile, content: string): ContinuumMemo[] {
 			const second = headingMatch[3] ?? "00";
 			currentTime = normalizeTime(hour, minute, second);
 			currentHeading = line.replace(/^##\s+/, "").trim();
-			currentStartLine = index + 1;
+			currentHeadingLine = index;
 			currentLines = [];
 		} else if (currentHeading) {
 			currentLines.push(line);

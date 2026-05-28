@@ -313,6 +313,15 @@ export class ContinuumView extends ItemView {
 			const metaActionsEl = metaEl.createDiv({cls: "continuum-memo-meta-actions"});
 			metaActionsEl.createSpan({cls: "continuum-memo-source", text: memo.sourceFormat === "daily-heading" ? "Daily" : "File"});
 
+			const editButtonEl = metaActionsEl.createEl("button", {
+				cls: "clickable-icon continuum-edit-memo",
+				attr: {
+					"aria-label": "Edit memo",
+					type: "button",
+				},
+			});
+			setIcon(editButtonEl, "pencil");
+
 			const openButtonEl = metaActionsEl.createEl("button", {
 				cls: "clickable-icon continuum-open-source",
 				attr: {
@@ -329,6 +338,67 @@ export class ContinuumView extends ItemView {
 			const file = this.app.vault.getAbstractFileByPath(memo.filePath);
 			const sourcePath = file instanceof TFile ? file.path : "";
 			await MarkdownRenderer.render(this.app, memo.content, bodyEl, sourcePath, this);
+
+			editButtonEl.addEventListener("click", () => {
+				this.renderMemoEditor(memo, bodyEl);
+			});
+		}
+	}
+
+	private renderMemoEditor(memo: ContinuumMemo, bodyEl: HTMLElement): void {
+		bodyEl.empty();
+		bodyEl.addClass("is-editing");
+
+		const editorEl = bodyEl.createEl("textarea", {
+			cls: "continuum-inline-editor",
+			attr: {
+				rows: "6",
+			},
+		});
+		editorEl.value = memo.content;
+
+		const actionsEl = bodyEl.createDiv({cls: "continuum-inline-editor-actions"});
+		actionsEl.createEl("button", {
+			cls: "continuum-inline-cancel",
+			text: "Cancel",
+		}).addEventListener("click", () => {
+			void this.renderFilteredFeed();
+		});
+
+		actionsEl.createEl("button", {
+			cls: "mod-cta continuum-inline-save",
+			text: "Save",
+		}).addEventListener("click", () => {
+			void this.saveMemoEdit(memo, editorEl.value);
+		});
+
+		editorEl.addEventListener("keydown", (event) => {
+			if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+				event.preventDefault();
+				void this.saveMemoEdit(memo, editorEl.value);
+			}
+		});
+
+		editorEl.focus();
+	}
+
+	private async saveMemoEdit(memo: ContinuumMemo, content: string): Promise<void> {
+		const body = content.trim();
+		if (!body) {
+			new Notice("Memo cannot be empty.");
+			return;
+		}
+
+		this.setStatus("Saving edit...");
+		try {
+			const writer = new MemoWriter(this.app.vault, this.plugin.settings);
+			await writer.updateMemo(memo, body);
+			await this.refresh();
+			this.setStatus("Saved edit");
+		} catch (error) {
+			console.error(error);
+			new Notice("Could not update memo. See console for details.");
+			this.setStatus("Edit failed");
 		}
 	}
 

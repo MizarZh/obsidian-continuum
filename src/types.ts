@@ -26,6 +26,7 @@ export interface ContinuumMemo {
 	timestamp: number;
 	content: string;
 	heading?: string;
+	headingLine?: number;
 	sourceFormat: MemoSourceFormat;
 }
 

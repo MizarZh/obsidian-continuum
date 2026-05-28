@@ -1,6 +1,8 @@
 import {normalizePath, TAbstractFile, TFile, Vault} from "obsidian";
-import {ContinuumSettings} from "../types";
+import {ContinuumMemo, ContinuumSettings} from "../types";
 import {formatDate, formatDatetimeFilename, formatTime} from "./parsers";
+
+const TIME_HEADING_RE = /^##\s+\d{1,2}:\d{2}(?::\d{2})?\s*$/;
 
 export class MemoWriter {
 	constructor(
@@ -19,6 +21,25 @@ export class MemoWriter {
 		}
 
 		return this.createDatetimeFile(body, date);
+	}
+
+	async updateMemo(memo: ContinuumMemo, content: string): Promise<void> {
+		const body = content.trim();
+		if (!body) {
+			throw new Error("Cannot save an empty memo.");
+		}
+
+		const file = this.vault.getAbstractFileByPath(memo.filePath);
+		if (!(file instanceof TFile)) {
+			throw new Error("Source note not found.");
+		}
+
+		if (memo.sourceFormat === "datetime-file") {
+			await this.vault.modify(file, `${body}\n`);
+			return;
+		}
+
+		await this.updateDailyMemo(file, memo, body);
 	}
 
 	private async appendToDailyFile(content: string, date: Date): Promise<TFile> {
@@ -45,6 +66,33 @@ export class MemoWriter {
 		const baseName = formatDatetimeFilename(date);
 		const path = await this.nextAvailablePath(baseName);
 		return this.vault.create(path, `${content}\n`);
+	}
+
+	private async updateDailyMemo(file: TFile, memo: ContinuumMemo, content: string): Promise<void> {
+		await this.vault.process(file, (data) => {
+			const lines = data.split(/\r?\n/);
+			const headingLine = this.findHeadingLine(lines, memo);
+			if (headingLine < 0) {
+				throw new Error("Memo heading not found.");
+			}
+
+			const nextHeadingLine = findNextHeadingLine(lines, headingLine + 1);
+			const endLine = nextHeadingLine >= 0 ? nextHeadingLine : lines.length;
+			const safeContent = escapeDailyHeadingCollisions(content);
+			const replacement = ["", ...safeContent.split(/\r?\n/), ""];
+
+			lines.splice(headingLine + 1, endLine - headingLine - 1, ...replacement);
+			return lines.join("\n").replace(/\n*$/, "\n");
+		});
+	}
+
+	private findHeadingLine(lines: string[], memo: ContinuumMemo): number {
+		if (typeof memo.headingLine === "number" && lines[memo.headingLine]?.trim() === `## ${memo.heading ?? ""}`) {
+			return memo.headingLine;
+		}
+
+		const heading = `## ${memo.heading ?? memo.time}`;
+		return lines.findIndex((line) => line.trim() === heading);
 	}
 
 	private async nextAvailablePath(baseName: string): Promise<string> {
@@ -85,4 +133,14 @@ function escapeDailyHeadingCollisions(content: string): string {
 		.split(/\r?\n/)
 		.map((line) => line.match(/^##\s+\d{1,2}:\d{2}(?::\d{2})?\s*$/) ? `\\${line}` : line)
 		.join("\n");
+}
+
+function findNextHeadingLine(lines: string[], startLine: number): number {
+	for (let index = startLine; index < lines.length; index++) {
+		if ((lines[index] ?? "").match(TIME_HEADING_RE)) {
+			return index;
+		}
+	}
+
+	return -1;
 }
