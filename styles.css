@@ -338,7 +338,8 @@
 }
 
 .continuum-open-source,
-.continuum-edit-memo {
+.continuum-edit-memo,
+.continuum-delete-memo {
 	width: 26px;
 	height: 26px;
 	color: var(--continuum-muted);
@@ -346,6 +347,15 @@
 
 .continuum-open-source:hover,
 .continuum-edit-memo:hover {
+	color: var(--text-normal);
+}
+
+.continuum-delete-memo:hover {
+	color: var(--text-error);
+}
+
+.continuum-confirm-message {
+	margin: 0 0 12px;
 	color: var(--text-normal);
 }
 

@@ -42,6 +42,20 @@ export class MemoWriter {
 		await this.updateDailyMemo(file, memo, body);
 	}
 
+	async deleteMemo(memo: ContinuumMemo): Promise<void> {
+		const file = this.vault.getAbstractFileByPath(memo.filePath);
+		if (!(file instanceof TFile)) {
+			throw new Error("Source note not found.");
+		}
+
+		if (memo.sourceFormat === "datetime-file") {
+			await this.vault.delete(file);
+			return;
+		}
+
+		await this.deleteDailyMemo(file, memo);
+	}
+
 	private async appendToDailyFile(content: string, date: Date): Promise<TFile> {
 		const path = this.withNotesFolder(`${formatDate(date)}.md`);
 		const existing = this.vault.getAbstractFileByPath(path);
@@ -82,6 +96,28 @@ export class MemoWriter {
 			const replacement = ["", ...safeContent.split(/\r?\n/), ""];
 
 			lines.splice(headingLine + 1, endLine - headingLine - 1, ...replacement);
+			return lines.join("\n").replace(/\n*$/, "\n");
+		});
+	}
+
+	private async deleteDailyMemo(file: TFile, memo: ContinuumMemo): Promise<void> {
+		await this.vault.process(file, (data) => {
+			const lines = data.split(/\r?\n/);
+			const headingLine = this.findHeadingLine(lines, memo);
+			if (headingLine < 0) {
+				throw new Error("Memo heading not found.");
+			}
+
+			const nextHeadingLine = findNextHeadingLine(lines, headingLine + 1);
+			const endLine = nextHeadingLine >= 0 ? nextHeadingLine : lines.length;
+			const deleteCount = endLine - headingLine;
+
+			if (headingLine > 0 && (lines[headingLine - 1] ?? "").trim() === "") {
+				lines.splice(headingLine - 1, deleteCount + 1);
+			} else {
+				lines.splice(headingLine, deleteCount);
+			}
+
 			return lines.join("\n").replace(/\n*$/, "\n");
 		});
 	}

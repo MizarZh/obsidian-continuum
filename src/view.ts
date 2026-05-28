@@ -5,6 +5,7 @@ import {ContinuumMemo} from "./types";
 import {NoteSource} from "./store/note-source";
 import {MemoWriter} from "./store/writer";
 import ContinuumApp from "./ui/ContinuumApp.svelte";
+import {confirmModal} from "./ui/confirm-modal";
 
 export const CONTINUUM_VIEW_TYPE = "continuum-view";
 
@@ -60,6 +61,8 @@ export class ContinuumView extends ItemView {
 				loadMemos: () => this.loadMemos(),
 				createMemo: (content: string, date: Date) => this.createMemo(content, date),
 				updateMemo: (memo: ContinuumMemo, content: string) => this.updateMemo(memo, content),
+				deleteMemo: (memo: ContinuumMemo) => this.deleteMemo(memo),
+				confirmDeleteMemo: (memo: ContinuumMemo) => this.confirmDeleteMemo(memo),
 				openMemoSource: (memo: ContinuumMemo) => this.openMemoSource(memo),
 				renderMarkdown: (containerEl: HTMLElement, memo: ContinuumMemo) => this.renderMarkdown(containerEl, memo),
 				registerRefresh: (refresh: (() => void | Promise<void>) | null) => {
@@ -91,6 +94,20 @@ export class ContinuumView extends ItemView {
 	private async updateMemo(memo: ContinuumMemo, content: string): Promise<void> {
 		const writer = new MemoWriter(this.app.vault, this.plugin.settings);
 		await writer.updateMemo(memo, content);
+	}
+
+	private async deleteMemo(memo: ContinuumMemo): Promise<void> {
+		const writer = new MemoWriter(this.app.vault, this.plugin.settings);
+		await writer.deleteMemo(memo);
+	}
+
+	private async confirmDeleteMemo(memo: ContinuumMemo): Promise<boolean> {
+		return confirmModal(this.app, {
+			title: "Delete memo",
+			message: `Delete the memo from ${memo.date} ${memo.time}?`,
+			confirmText: "Delete",
+			cancelText: "Cancel",
+		});
 	}
 
 	private async renderMarkdown(containerEl: HTMLElement, memo: ContinuumMemo): Promise<void> {

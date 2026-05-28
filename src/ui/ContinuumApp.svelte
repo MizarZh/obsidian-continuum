@@ -18,6 +18,8 @@
 		loadMemos,
 		createMemo,
 		updateMemo,
+		deleteMemo,
+		confirmDeleteMemo,
 		openMemoSource,
 		renderMarkdown,
 		registerRefresh,
@@ -103,6 +105,26 @@
 		} catch (error) {
 			console.error(error);
 			status = "Edit failed";
+		}
+	}
+
+	async function removeMemo(memo) {
+		if (!await confirmDeleteMemo(memo)) {
+			return;
+		}
+
+		status = "Deleting...";
+		try {
+			await deleteMemo(memo);
+			if (editingId === memo.id) {
+				editingId = null;
+				editingContent = "";
+			}
+			await refresh();
+			status = "Deleted";
+		} catch (error) {
+			console.error(error);
+			status = "Delete failed";
 		}
 	}
 
@@ -338,6 +360,13 @@
 									aria-label="Edit memo"
 									onclick={() => startEdit(memo)}
 									use:icon={"pencil"}
+								></button>
+								<button
+									class="clickable-icon continuum-delete-memo"
+									type="button"
+									aria-label="Delete memo"
+									onclick={() => void removeMemo(memo)}
+									use:icon={"trash-2"}
 								></button>
 								<button
 									class="clickable-icon continuum-open-source"
