@@ -247,6 +247,24 @@
 	font-size: var(--font-ui-small);
 }
 
+.continuum-composer-meta {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.continuum-composer-time {
+	width: 116px;
+	height: 30px;
+	padding: 2px 8px;
+	border: 1px solid var(--continuum-border);
+	border-radius: 6px;
+	background: var(--background-primary);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
 .continuum-composer-buttons {
 	display: flex;
 	align-items: center;

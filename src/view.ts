@@ -13,6 +13,7 @@ export class ContinuumView extends ItemView {
 	private feedEl: HTMLElement | null = null;
 	private statusEl: HTMLElement | null = null;
 	private textareaEl: HTMLTextAreaElement | null = null;
+	private composerTimeEl: HTMLInputElement | null = null;
 	private allMemos: ContinuumMemo[] = [];
 	private selectedDate: string | null = null;
 	private selectedTag: string | null = null;
@@ -78,7 +79,18 @@ export class ContinuumView extends ItemView {
 		});
 
 		const actionsEl = composerEl.createDiv({cls: "continuum-composer-actions"});
-		this.statusEl = actionsEl.createDiv({cls: "continuum-status", text: "Ready"});
+		const composerMetaEl = actionsEl.createDiv({cls: "continuum-composer-meta"});
+		this.statusEl = composerMetaEl.createDiv({cls: "continuum-status", text: "Ready"});
+		this.composerTimeEl = composerMetaEl.createEl("input", {
+			cls: "continuum-composer-time",
+			type: "time",
+			attr: {
+				step: "1",
+				placeholder: "Now",
+				"aria-label": "Memo time",
+			},
+		});
+
 		const buttonGroupEl = actionsEl.createDiv({cls: "continuum-composer-buttons"});
 
 		const refreshButtonEl = buttonGroupEl.createEl("button", {
@@ -120,6 +132,9 @@ export class ContinuumView extends ItemView {
 			const writer = new MemoWriter(this.app.vault, this.plugin.settings);
 			await writer.createMemo(content, this.getComposerDate());
 			textarea.value = "";
+			if (this.composerTimeEl) {
+				this.composerTimeEl.value = "";
+			}
 			await this.refresh();
 			this.setStatus("Saved");
 		} catch (error) {
@@ -449,23 +464,23 @@ export class ContinuumView extends ItemView {
 	}
 
 	private getComposerDate(): Date {
-		if (!this.selectedDate) {
-			return new Date();
-		}
-
 		const now = new Date();
-		const [year, month, day] = this.selectedDate.split("-").map((part) => Number(part));
+		const date = this.selectedDate ?? formatDateKey(now);
+		const [year, month, day] = date.split("-").map((part) => Number(part));
 		if (!year || !month || !day) {
 			return now;
 		}
 
+		const [hour, minute, second] = this.composerTimeEl?.value
+			? parseTimeInput(this.composerTimeEl.value, now)
+			: [now.getHours(), now.getMinutes(), now.getSeconds()];
 		return new Date(
 			year,
 			month - 1,
 			day,
-			now.getHours(),
-			now.getMinutes(),
-			now.getSeconds(),
+			hour,
+			minute,
+			second,
 		);
 	}
 }
@@ -555,4 +570,17 @@ function formatDateKey(date: Date): string {
 
 function formatMonthTitle(date: Date): string {
 	return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, "0")}`;
+}
+
+function parseTimeInput(value: string, fallback: Date): [number, number, number] {
+	const match = value.match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/);
+	if (!match) {
+		return [fallback.getHours(), fallback.getMinutes(), fallback.getSeconds()];
+	}
+
+	return [
+		Number(match[1] ?? fallback.getHours()),
+		Number(match[2] ?? fallback.getMinutes()),
+		Number(match[3] ?? 0),
+	];
 }
