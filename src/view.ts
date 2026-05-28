@@ -338,6 +338,7 @@ export class ContinuumView extends ItemView {
 			const file = this.app.vault.getAbstractFileByPath(memo.filePath);
 			const sourcePath = file instanceof TFile ? file.path : "";
 			await MarkdownRenderer.render(this.app, memo.content, bodyEl, sourcePath, this);
+			this.registerRenderedTagClicks(bodyEl);
 
 			editButtonEl.addEventListener("click", () => {
 				this.renderMemoEditor(memo, bodyEl);
@@ -380,6 +381,24 @@ export class ContinuumView extends ItemView {
 		});
 
 		editorEl.focus();
+	}
+
+	private registerRenderedTagClicks(bodyEl: HTMLElement): void {
+		bodyEl.querySelectorAll<HTMLElement>(".tag").forEach((tagEl) => {
+			tagEl.addEventListener("click", (event) => {
+				event.preventDefault();
+				event.stopPropagation();
+
+				const tag = normalizeTagText(tagEl.getText());
+				if (!tag) {
+					return;
+				}
+
+				this.selectedTag = this.selectedTag === tag ? null : tag;
+				void this.renderFilteredFeed();
+				this.renderTags();
+			});
+		});
 	}
 
 	private async saveMemoEdit(memo: ContinuumMemo, content: string): Promise<void> {
@@ -496,6 +515,10 @@ function extractTags(content: string): Set<string> {
 	}
 
 	return tags;
+}
+
+function normalizeTagText(text: string): string {
+	return text.trim().replace(/^#/, "");
 }
 
 function startOfMonth(date: Date): Date {
