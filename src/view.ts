@@ -66,7 +66,21 @@ export class ContinuumView extends ItemView {
 
 		const actionsEl = composerEl.createDiv({cls: "continuum-composer-actions"});
 		this.statusEl = actionsEl.createDiv({cls: "continuum-status", text: "Ready"});
-		actionsEl.createEl("button", {
+		const buttonGroupEl = actionsEl.createDiv({cls: "continuum-composer-buttons"});
+
+		const refreshButtonEl = buttonGroupEl.createEl("button", {
+			cls: "clickable-icon continuum-refresh",
+			attr: {
+				"aria-label": "Refresh memo list",
+				type: "button",
+			},
+		});
+		setIcon(refreshButtonEl, "refresh-cw");
+		refreshButtonEl.addEventListener("click", () => {
+			void this.refresh();
+		});
+
+		buttonGroupEl.createEl("button", {
 			cls: "mod-cta continuum-submit",
 			text: "Save",
 		}).addEventListener("click", () => {

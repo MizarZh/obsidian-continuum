@@ -56,6 +56,22 @@
 	font-size: var(--font-ui-small);
 }
 
+.continuum-composer-buttons {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.continuum-refresh {
+	width: 30px;
+	height: 30px;
+	color: var(--continuum-muted);
+}
+
+.continuum-refresh:hover {
+	color: var(--text-normal);
+}
+
 .continuum-submit {
 	min-width: 72px;
 }
