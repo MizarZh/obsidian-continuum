@@ -118,7 +118,7 @@ export class ContinuumView extends ItemView {
 		this.setStatus("Saving...");
 		try {
 			const writer = new MemoWriter(this.app.vault, this.plugin.settings);
-			await writer.createMemo(content);
+			await writer.createMemo(content, this.getComposerDate());
 			textarea.value = "";
 			await this.refresh();
 			this.setStatus("Saved");
@@ -260,7 +260,7 @@ export class ContinuumView extends ItemView {
 		const listEl = tags.createDiv({cls: "continuum-tag-list"});
 		for (const [tag, count] of tagCounts) {
 			const tagEl = listEl.createEl("button", {
-				cls: `continuum-tag${this.selectedTag === tag ? " is-selected" : ""}`,
+				cls: `tag continuum-tag${this.selectedTag === tag ? " is-selected" : ""}`,
 				attr: {
 					type: "button",
 				},
@@ -357,6 +357,27 @@ export class ContinuumView extends ItemView {
 	private applyLayoutSettings(): void {
 		this.contentEl.style.setProperty("--continuum-max-width", `${this.plugin.settings.contentWidth}px`);
 		this.contentEl.style.setProperty("--continuum-sidebar-width", `${this.plugin.settings.sidebarWidth}px`);
+	}
+
+	private getComposerDate(): Date {
+		if (!this.selectedDate) {
+			return new Date();
+		}
+
+		const now = new Date();
+		const [year, month, day] = this.selectedDate.split("-").map((part) => Number(part));
+		if (!year || !month || !day) {
+			return now;
+		}
+
+		return new Date(
+			year,
+			month - 1,
+			day,
+			now.getHours(),
+			now.getMinutes(),
+			now.getSeconds(),
+		);
 	}
 }
 

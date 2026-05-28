@@ -184,13 +184,14 @@
 	justify-content: center;
 	gap: 10px;
 	width: auto;
-	min-height: 30px;
-	padding: 4px 8px;
-	border: 0;
-	border-radius: 6px;
-	background: transparent;
-	color: var(--continuum-muted);
-	font-size: var(--font-ui-small);
+	min-height: 0;
+	padding: var(--tag-padding-y, 2px) var(--tag-padding-x, 8px);
+	border: var(--tag-border-width, 0) solid var(--tag-border-color, transparent);
+	border-radius: var(--tag-radius, 999px);
+	background: var(--tag-background, var(--background-modifier-hover));
+	color: var(--tag-color, var(--text-accent));
+	font-size: var(--tag-size, var(--font-ui-small));
+	text-decoration: var(--tag-decoration, none);
 	text-align: left;
 	box-shadow: none;
 	cursor: pointer;
@@ -198,8 +199,9 @@
 }
 
 .continuum-tag:hover {
-	background: var(--background-modifier-hover);
-	color: var(--text-normal);
+	background: var(--tag-background-hover, var(--background-modifier-hover));
+	color: var(--tag-color-hover, var(--text-accent-hover));
+	text-decoration: var(--tag-decoration-hover, none);
 }
 
 .continuum-tag.is-selected {

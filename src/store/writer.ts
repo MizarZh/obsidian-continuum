@@ -8,18 +8,17 @@ export class MemoWriter {
 		private readonly settings: ContinuumSettings,
 	) {}
 
-	async createMemo(content: string): Promise<TFile> {
+	async createMemo(content: string, date = new Date()): Promise<TFile> {
 		const body = content.trim();
 		if (!body) {
 			throw new Error("Cannot create an empty memo.");
 		}
 
-		const now = new Date();
 		if (this.settings.writeMode === "daily-heading") {
-			return this.appendToDailyFile(body, now);
+			return this.appendToDailyFile(body, date);
 		}
 
-		return this.createDatetimeFile(body, now);
+		return this.createDatetimeFile(body, date);
 	}
 
 	private async appendToDailyFile(content: string, date: Date): Promise<TFile> {
