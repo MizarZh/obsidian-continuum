@@ -13,6 +13,9 @@ export interface ContinuumSettings {
 	headingTimePattern: string;
 	sortOrder: "newest-first" | "oldest-first";
 	limit: number;
+	stickyComposer: boolean;
+	contentWidth: number;
+	sidebarWidth: number;
 }
 
 export interface ContinuumMemo {

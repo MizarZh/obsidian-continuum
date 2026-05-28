@@ -54,6 +54,8 @@ export class ContinuumView extends ItemView {
 	private renderShell(): void {
 		this.contentEl.empty();
 		this.contentEl.addClass("continuum-view");
+		this.contentEl.toggleClass("is-composer-sticky", this.plugin.settings.stickyComposer);
+		this.applyLayoutSettings();
 
 		const layoutEl = this.contentEl.createDiv({cls: "continuum-layout"});
 		this.sidebarEl = layoutEl.createDiv({cls: "continuum-sidebar"});
@@ -133,6 +135,8 @@ export class ContinuumView extends ItemView {
 			return;
 		}
 
+		this.contentEl.toggleClass("is-composer-sticky", this.plugin.settings.stickyComposer);
+		this.applyLayoutSettings();
 		this.setStatus("Loading...");
 		try {
 			const source = new NoteSource(this.app.vault, this.plugin.settings);
@@ -348,6 +352,11 @@ export class ContinuumView extends ItemView {
 		if (this.statusEl) {
 			this.statusEl.setText(text);
 		}
+	}
+
+	private applyLayoutSettings(): void {
+		this.contentEl.style.setProperty("--continuum-max-width", `${this.plugin.settings.contentWidth}px`);
+		this.contentEl.style.setProperty("--continuum-sidebar-width", `${this.plugin.settings.sidebarWidth}px`);
 	}
 }
 

@@ -11,6 +11,9 @@ export const DEFAULT_SETTINGS: ContinuumSettings = {
 	headingTimePattern: "## HH:mm:ss",
 	sortOrder: "newest-first",
 	limit: 200,
+	stickyComposer: true,
+	contentWidth: 760,
+	sidebarWidth: 250,
 };
 
 export class ContinuumSettingTab extends PluginSettingTab {
@@ -90,6 +93,40 @@ export class ContinuumSettingTab extends PluginSettingTab {
 						this.plugin.settings.limit = Math.min(limit, 2000);
 						await this.plugin.saveSettings();
 					}
+				}));
+
+		new Setting(containerEl)
+			.setName("Pin composer")
+			.setDesc("Keep the memo composer fixed at the top while scrolling.")
+			.addToggle((toggle) => toggle
+				.setValue(this.plugin.settings.stickyComposer)
+				.onChange(async (value) => {
+					this.plugin.settings.stickyComposer = value;
+					await this.plugin.saveSettings();
+				}));
+
+		new Setting(containerEl)
+			.setName("Content width")
+			.setDesc("Maximum width of the memo column in pixels.")
+			.addSlider((slider) => slider
+				.setLimits(520, 1200, 20)
+				.setDynamicTooltip()
+				.setValue(this.plugin.settings.contentWidth)
+				.onChange(async (value) => {
+					this.plugin.settings.contentWidth = value;
+					await this.plugin.saveSettings();
+				}));
+
+		new Setting(containerEl)
+			.setName("Sidebar width")
+			.setDesc("Width of the calendar and tags column in pixels.")
+			.addSlider((slider) => slider
+				.setLimits(180, 360, 10)
+				.setDynamicTooltip()
+				.setValue(this.plugin.settings.sidebarWidth)
+				.onChange(async (value) => {
+					this.plugin.settings.sidebarWidth = value;
+					await this.plugin.saveSettings();
 				}));
 
 		new Setting(containerEl)
