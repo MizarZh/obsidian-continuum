@@ -1,7 +1,7 @@
 {
-	"name": "obsidian-sample-plugin",
+	"name": "obsidian-continuum",
 	"version": "1.0.0",
-	"description": "This is a sample plugin for Obsidian (https://obsidian.md)",
+	"description": "A memo-style timeline view for Markdown notes in Obsidian.",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {

@@ -1,8 +1,114 @@
-/*
+.continuum-view {
+	--continuum-max-width: 760px;
+	--continuum-border: var(--background-modifier-border);
+	--continuum-muted: var(--text-muted);
+	--continuum-surface: var(--background-primary);
+	--continuum-subtle: var(--background-secondary);
+	height: 100%;
+	overflow: auto;
+	padding: 22px 18px 40px;
+}
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+.continuum-composer,
+.continuum-feed {
+	max-width: var(--continuum-max-width);
+	margin: 0 auto;
+}
 
-If your plugin does not need CSS, delete this file.
+.continuum-composer {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	padding: 0 0 18px;
+	background: var(--background-primary);
+}
 
-*/
+.continuum-composer-input {
+	width: 100%;
+	min-height: 112px;
+	resize: vertical;
+	padding: 14px 16px;
+	border: 1px solid var(--continuum-border);
+	border-radius: 8px;
+	background: var(--continuum-surface);
+	color: var(--text-normal);
+	font-size: var(--font-ui-medium);
+	line-height: 1.55;
+	box-shadow: none;
+}
+
+.continuum-composer-input:focus {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+}
+
+.continuum-composer-actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 10px;
+}
+
+.continuum-status {
+	color: var(--continuum-muted);
+	font-size: var(--font-ui-small);
+}
+
+.continuum-submit {
+	min-width: 72px;
+}
+
+.continuum-feed {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.continuum-memo {
+	padding: 14px 16px 16px;
+	border: 1px solid var(--continuum-border);
+	border-radius: 8px;
+	background: var(--continuum-surface);
+}
+
+.continuum-memo-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 8px;
+	color: var(--continuum-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.continuum-memo-source {
+	flex: 0 0 auto;
+	padding: 2px 7px;
+	border-radius: 999px;
+	background: var(--continuum-subtle);
+	color: var(--continuum-muted);
+}
+
+.continuum-memo-body {
+	color: var(--text-normal);
+	font-size: var(--font-text-size);
+	line-height: var(--line-height-normal);
+	overflow-wrap: anywhere;
+}
+
+.continuum-memo-body > :first-child {
+	margin-top: 0;
+}
+
+.continuum-memo-body > :last-child {
+	margin-bottom: 0;
+}
+
+.continuum-empty {
+	padding: 26px 16px;
+	border: 1px dashed var(--continuum-border);
+	border-radius: 8px;
+	color: var(--continuum-muted);
+	text-align: center;
+}
