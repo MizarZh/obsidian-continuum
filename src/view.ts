@@ -1,4 +1,4 @@
-import {ItemView, MarkdownRenderer, Notice, TFile, WorkspaceLeaf, debounce} from "obsidian";
+import {ItemView, MarkdownRenderer, Notice, TFile, WorkspaceLeaf, debounce, setIcon} from "obsidian";
 import ContinuumPlugin from "./main";
 import {ContinuumMemo} from "./types";
 import {NoteSource} from "./store/note-source";
@@ -137,14 +137,45 @@ export class ContinuumView extends ItemView {
 		for (const memo of memos) {
 			const itemEl = feed.createDiv({cls: "continuum-memo"});
 			const metaEl = itemEl.createDiv({cls: "continuum-memo-meta"});
-			metaEl.createSpan({cls: "continuum-memo-time", text: `${memo.date} ${memo.time}`});
-			metaEl.createSpan({cls: "continuum-memo-source", text: memo.sourceFormat === "daily-heading" ? "Daily" : "File"});
+			const timeEl = metaEl.createSpan({cls: "continuum-memo-time", text: `${memo.date} ${memo.time}`});
+			timeEl.setAttr("title", memo.filePath);
+
+			const metaActionsEl = metaEl.createDiv({cls: "continuum-memo-meta-actions"});
+			metaActionsEl.createSpan({cls: "continuum-memo-source", text: memo.sourceFormat === "daily-heading" ? "Daily" : "File"});
+
+			const openButtonEl = metaActionsEl.createEl("button", {
+				cls: "clickable-icon continuum-open-source",
+				attr: {
+					"aria-label": "Open source note",
+					type: "button",
+				},
+			});
+			setIcon(openButtonEl, "arrow-up-right");
+			openButtonEl.addEventListener("click", () => {
+				void this.openMemoSource(memo);
+			});
 
 			const bodyEl = itemEl.createDiv({cls: "continuum-memo-body"});
 			const file = this.app.vault.getAbstractFileByPath(memo.filePath);
 			const sourcePath = file instanceof TFile ? file.path : "";
 			await MarkdownRenderer.render(this.app, memo.content, bodyEl, sourcePath, this);
 		}
+	}
+
+	private async openMemoSource(memo: ContinuumMemo): Promise<void> {
+		const file = this.app.vault.getAbstractFileByPath(memo.filePath);
+		if (!(file instanceof TFile)) {
+			new Notice("Source note not found.");
+			return;
+		}
+
+		if (memo.sourceFormat === "daily-heading" && memo.heading) {
+			await this.app.workspace.openLinkText(`${memo.filePath}#${memo.heading}`, memo.filePath, "tab");
+			return;
+		}
+
+		const leaf = this.app.workspace.getLeaf("tab");
+		await leaf.openFile(file, {active: true});
 	}
 
 	private setStatus(text: string): void {

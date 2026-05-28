@@ -26,17 +26,18 @@ export class MemoWriter {
 		const path = this.withNotesFolder(`${formatDate(date)}.md`);
 		const existing = this.vault.getAbstractFileByPath(path);
 		const heading = `## ${formatTime(date)}`;
+		const safeContent = escapeDailyHeadingCollisions(content);
 
 		if (existing instanceof TFile) {
 			await this.vault.process(existing, (data) => {
 				const prefix = data.trim().length > 0 ? `${data.trimEnd()}\n\n` : "";
-				return `${prefix}${heading}\n\n${content}\n`;
+				return `${prefix}${heading}\n\n${safeContent}\n`;
 			});
 			return existing;
 		}
 
 		await this.ensureFolder();
-		return this.vault.create(path, `${heading}\n\n${content}\n`);
+		return this.vault.create(path, `${heading}\n\n${safeContent}\n`);
 	}
 
 	private async createDatetimeFile(content: string, date: Date): Promise<TFile> {
@@ -78,4 +79,11 @@ export class MemoWriter {
 
 		return normalizePath(`${folder}/${filename}`);
 	}
+}
+
+function escapeDailyHeadingCollisions(content: string): string {
+	return content
+		.split(/\r?\n/)
+		.map((line) => line.match(/^##\s+\d{1,2}:\d{2}(?::\d{2})?\s*$/) ? `\\${line}` : line)
+		.join("\n");
 }

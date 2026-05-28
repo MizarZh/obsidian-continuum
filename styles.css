@@ -7,6 +7,7 @@
 	height: 100%;
 	overflow: auto;
 	padding: 22px 18px 40px;
+	user-select: text;
 }
 
 .continuum-composer,
@@ -70,6 +71,7 @@
 	border: 1px solid var(--continuum-border);
 	border-radius: 8px;
 	background: var(--continuum-surface);
+	user-select: text;
 }
 
 .continuum-memo-meta {
@@ -82,6 +84,19 @@
 	font-size: var(--font-ui-smaller);
 }
 
+.continuum-memo-time {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.continuum-memo-meta-actions {
+	display: flex;
+	align-items: center;
+	flex: 0 0 auto;
+	gap: 6px;
+}
+
 .continuum-memo-source {
 	flex: 0 0 auto;
 	padding: 2px 7px;
@@ -90,11 +105,26 @@
 	color: var(--continuum-muted);
 }
 
+.continuum-open-source {
+	width: 26px;
+	height: 26px;
+	color: var(--continuum-muted);
+}
+
+.continuum-open-source:hover {
+	color: var(--text-normal);
+}
+
 .continuum-memo-body {
 	color: var(--text-normal);
 	font-size: var(--font-text-size);
 	line-height: var(--line-height-normal);
 	overflow-wrap: anywhere;
+	user-select: text;
+}
+
+.continuum-memo-body * {
+	user-select: text;
 }
 
 .continuum-memo-body > :first-child {
