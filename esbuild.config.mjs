@@ -1,4 +1,5 @@
 import esbuild from "esbuild";
+import esbuildSvelte from "esbuild-svelte";
 import process from "process";
 import { builtinModules } from 'node:module';
 
@@ -17,6 +18,8 @@ const context = await esbuild.context({
 	},
 	entryPoints: ["src/main.ts"],
 	bundle: true,
+	mainFields: ["svelte", "browser", "module", "main"],
+	conditions: ["svelte", "browser"],
 	external: [
 		"obsidian",
 		"electron",
@@ -32,6 +35,13 @@ const context = await esbuild.context({
 		"@lezer/highlight",
 		"@lezer/lr",
 		...builtinModules],
+	plugins: [
+		esbuildSvelte({
+			compilerOptions: {
+				css: "injected",
+			},
+		}),
+	],
 	format: "cjs",
 	target: "es2018",
 	logLevel: "info",
